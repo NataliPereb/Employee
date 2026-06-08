@@ -16,18 +16,21 @@ export class App extends Component {
                     name: "Nata",
                     salary: 11111111,
                     increase: false,
+                    rice: true,
                     id: 1,
                 },
                 {
                     name: "Sasha",
                     salary: 812300,
                     increase: true,
+                    rice: false,
                     id: 2,
                 },
                 {
                     name: "lama",
                     salary: 8300,
                     increase: false,
+                    rice: false,
                     id: 3,
                 },
             ],
@@ -44,10 +47,14 @@ export class App extends Component {
 
     addItem = (name, salary) => {
         this.maxId = this.maxId + 1;
+        if (name.length < 3 || !salary) {
+            return;
+        }
         const newPerson = {
             name: name,
             salary: salary,
             increase: false,
+            rice: false,
             id: this.maxId,
         };
         this.setState(({ data }) => {
@@ -57,10 +64,25 @@ export class App extends Component {
         });
     };
 
+    onToggleProp = (id, prop) => {
+        this.setState(({ data }) => ({
+            data: data.map((item) => {
+                if (item.id === id) {
+                    return { ...item, [prop]: !item[prop] };
+                }
+                return item;
+            }),
+        }));
+    };
+
     render() {
+        const emploees = this.state.data.length;
+        const increased = this.state.data.filter(
+            (item) => item.increase,
+        ).length;
         return (
             <div className="app">
-                <AppInfo />
+                <AppInfo emploees={emploees} increased={increased} />
                 <div className="search-panel">
                     <SearchPanel />
                     <AppFilter />
@@ -68,6 +90,7 @@ export class App extends Component {
                 <EmployeesList
                     data={this.state.data}
                     onDelete={this.deleteItem}
+                    onToggleProp={this.onToggleProp}
                 />
                 <EmployeesAddForm onAdd={this.addItem} />
             </div>
