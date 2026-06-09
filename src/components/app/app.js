@@ -16,24 +16,26 @@ export class App extends Component {
                     name: "Nata",
                     salary: 11111111,
                     increase: false,
-                    rice: true,
+                    rise: true,
                     id: 1,
                 },
                 {
                     name: "Sasha",
                     salary: 812300,
                     increase: true,
-                    rice: false,
+                    rise: false,
                     id: 2,
                 },
                 {
                     name: "lama",
                     salary: 8300,
                     increase: false,
-                    rice: false,
+                    rise: false,
                     id: 3,
                 },
             ],
+            term: "",
+            filter: "all",
         };
     }
 
@@ -54,7 +56,7 @@ export class App extends Component {
             name: name,
             salary: salary,
             increase: false,
-            rice: false,
+            rise: false,
             id: this.maxId,
         };
         this.setState(({ data }) => {
@@ -75,20 +77,52 @@ export class App extends Component {
         }));
     };
 
+    searchEmp = (items, term) => {
+        if (term.length === 0) return items;
+
+        return items.filter((item) => {
+            return item.name.indexOf(term) > -1;
+        });
+    };
+
+    onUpdateSearch = (term) => {
+        this.setState({ term });
+    };
+
+    filterPost = (items, filter) => {
+        switch (filter) {
+            case "rise":
+                return items.filter((item) => item.rise);
+            case "moreThen1000":
+                return items.filter((item) => item.salary > 1000);
+            default:
+                return items;
+        }
+    };
+
+    onFilterSelect = (filter) => {
+        this.setState({ filter });
+    };
+
     render() {
+        const { data, term, filter } = this.state;
         const emploees = this.state.data.length;
         const increased = this.state.data.filter(
             (item) => item.increase,
         ).length;
+        const visibleData = this.filterPost(this.searchEmp(data, term), filter);
         return (
             <div className="app">
                 <AppInfo emploees={emploees} increased={increased} />
                 <div className="search-panel">
-                    <SearchPanel />
-                    <AppFilter />
+                    <SearchPanel onUpdateSearch={this.onUpdateSearch} />
+                    <AppFilter
+                        filter={filter}
+                        onFilterSelect={this.onFilterSelect}
+                    />
                 </div>
                 <EmployeesList
-                    data={this.state.data}
+                    data={visibleData}
                     onDelete={this.deleteItem}
                     onToggleProp={this.onToggleProp}
                 />
